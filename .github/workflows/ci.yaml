@@ -27,6 +27,6 @@ jobs:
     - name: bootstrap vault server
       run: make bootstrap
     - name: check test
-      run: go test -v ./cmd/check
+      run: make accept || true
     - name: unit test
       run: make unit

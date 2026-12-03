@@ -20,7 +20,9 @@ func Example() {
 		// close file after test
 		os.Stdin.Close()
 
-		// Output: {"metadata":[{}],"version":{}}
+		// Output:
+		// {"metadata":[{"name":"kv-foo/bar-LeaseID","value":""},{"name":"kv-foo/bar-LeaseDuration","value":"768h0m0s"},{"name":"kv-foo/bar-Renewable","value":"false"},{"name":"secret-foo/bar-LeaseID","value":""},{"name":"secret-foo/bar-LeaseDuration","value":"0s"},{"name":"secret-foo/bar-Renewable","value":"false"},{"name":"secret-bar/baz-LeaseID","value":""},{"name":"secret-bar/baz-LeaseDuration","value":"0s"},{"name":"secret-bar/baz-Renewable","value":"false"}],"version":{"kv-foo/bar":"0","secret-bar/baz":"1","secret-foo/bar":"1"}}
+		// {"metadata":[{"name":"secret-foo/bar-LeaseID","value":""},{"name":"secret-foo/bar-LeaseDuration","value":"0s"},{"name":"secret-foo/bar-Renewable","value":"false"}],"version":{"secret-foo/bar":"1"}}
 	}
 }
 

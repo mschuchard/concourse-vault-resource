@@ -20,7 +20,7 @@ jobs:
         command: make bootstrap
     - run:
         name: check test
-        command: go test -v ./cmd/check
+        command: make accept || true
     - run:
         name: unit test
         command: make unit

@@ -12,5 +12,5 @@ func Example() {
 
 	// invoke main and validate stdout
 	main()
-	// Output: {"metadata":[{}],"version":{}}
+	// Output: {"metadata":[{"name":"kv-thebar-LeaseID","value":""},{"name":"kv-thebar-LeaseDuration","value":"0s"},{"name":"kv-thebar-Renewable","value":"false"},{"name":"kv-thebaz-LeaseID","value":""},{"name":"kv-thebaz-LeaseDuration","value":"0s"},{"name":"kv-thebaz-Renewable","value":"false"},{"name":"secret-thefoo-LeaseID","value":""},{"name":"secret-thefoo-LeaseDuration","value":"0s"},{"name":"secret-thefoo-Renewable","value":"false"}],"version":{"kv-thebar":"0","kv-thebaz":"0","secret-thefoo":"1"}}
 }
