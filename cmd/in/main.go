@@ -98,6 +98,10 @@ func main() {
 		log.Fatal(err)
 	}
 
+	// validate that concourse specified the output file path for the secrets json
+	if len(os.Args) < 2 {
+		log.Fatal("Concourse failed to specify the output file path for the secrets json")
+	}
 	// write marshalled metadata to file at /opt/resource/vault.json
 	err = helper.SecretsToJSONFile(os.Args[1], secretValues)
 	if err != nil {

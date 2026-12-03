@@ -27,7 +27,7 @@ func TestRetrieveKVSecret(test *testing.T) {
 		test.Error(err)
 	}
 	if secretMetadata == (Metadata{}) {
-		test.Error("the kv2 secret retrieval returned empty metadata")
+		test.Error("the kv1 secret retrieval returned empty metadata")
 	}
 	if secretMetadata.Version != "0" {
 		test.Errorf("the kv1 secret retrieval returned non-zero version: %s", secretMetadata.Version)
@@ -78,7 +78,7 @@ func TestPopulateKV1Secret(test *testing.T) {
 		test.Error(err)
 	}
 	if secretMetadata == (Metadata{}) {
-		test.Error("the kv1 secret retrieval returned empty metadata")
+		test.Error("the kv1 secret put returned empty metadata")
 	}
 	if secretMetadata.Version != "0" {
 		test.Errorf("the kv1 secret put returned non-zero version: %s", secretMetadata.Version)

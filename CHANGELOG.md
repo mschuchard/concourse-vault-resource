@@ -1,5 +1,7 @@
 ### 1.4.3 (Next)
 - Validate AppRole push and pull not simultaneously specified.
+- Calculate expiration time for dynamic secrets with UTC instead of system time.
+- Log error when Concourse output file path for secrets JSON is unspecified.
 
 ### 1.4.2
 - Error on dynamic secret renewal without lease id.

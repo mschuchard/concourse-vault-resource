@@ -132,7 +132,7 @@ func (secret *vaultSecret) Renew(client *vault.Client, leaseIdSuffix string) (Me
 	}
 
 	// calculate the expiration time for version and assign to metadata
-	expirationTime := time.Now().Local().Add(metadata.LeaseDuration)
+	expirationTime := time.Now().UTC().Add(metadata.LeaseDuration)
 	metadata.Version = expirationTime.Format("2006-01-02-150405")
 
 	// convert raw secret to metadata and return metadata and version
