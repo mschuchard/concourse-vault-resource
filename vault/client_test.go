@@ -6,33 +6,33 @@ import (
 
 	"github.com/mschuchard/concourse-vault-resource/concourse"
 	"github.com/mschuchard/concourse-vault-resource/enum"
-	"github.com/mschuchard/concourse-vault-resource/vault/util"
+	"github.com/mschuchard/concourse-vault-resource/testutil"
 )
 
 var (
 	basicSourceConfig = concourse.Source{
-		Address:    util.VaultAddress,
+		Address:    testutil.VaultAddress,
 		AuthEngine: enum.VaultToken,
-		Token:      util.VaultToken,
+		Token:      testutil.VaultToken,
 	}
 	awsSourceConfig = concourse.Source{
-		Address:    util.VaultAddress,
+		Address:    testutil.VaultAddress,
 		AuthEngine: enum.AWSIAM,
 		VaultRole:  "myIAMRole",
 	}
 	azSourceConfig = concourse.Source{
-		Address:    util.VaultAddress,
+		Address:    testutil.VaultAddress,
 		AuthEngine: enum.AzureIMDS,
 		VaultRole:  "myAzureRole",
 		AzResource: "https://management.azure.com/",
 	}
 	kubeSourceConfig = concourse.Source{
-		Address:    util.VaultAddress,
+		Address:    testutil.VaultAddress,
 		AuthEngine: enum.KubernetesSA,
 		VaultRole:  "mySARole",
 	}
 	approleSourceConfig = concourse.Source{
-		Address:    util.VaultAddress,
+		Address:    testutil.VaultAddress,
 		AuthEngine: enum.AppRole,
 	}
 )
@@ -59,47 +59,47 @@ func TestNewVaultClient(test *testing.T) {
 
 // test client auth
 func TestAuthClient(test *testing.T) {
-	if err := authClient(awsSourceConfig, util.VaultClient); err == nil || !strings.Contains(err.Error(), "NoCredentialProviders: no valid providers in chain") {
+	if err := authClient(awsSourceConfig, testutil.VaultClient); err == nil || !strings.Contains(err.Error(), "NoCredentialProviders: no valid providers in chain") {
 		test.Error("authenticating a vault client with aws did not error in the expected manner")
 		test.Errorf("expected error (contains): NoCredentialProviders: no valid providers in chain, actual: %v", err)
 	}
 
 	awsSourceConfig.VaultRole = ""
-	if err := authClient(awsSourceConfig, util.VaultClient); err == nil || !strings.Contains(err.Error(), "NoCredentialProviders: no valid providers in chain") {
+	if err := authClient(awsSourceConfig, testutil.VaultClient); err == nil || !strings.Contains(err.Error(), "NoCredentialProviders: no valid providers in chain") {
 		test.Error("authenticating a vault client with aws did not error in the expected manner")
 		test.Errorf("expected error (contains): NoCredentialProviders: no valid providers in chain, actual: %v", err)
 	}
 
-	if err := authClient(kubeSourceConfig, util.VaultClient); err == nil || !strings.Contains(err.Error(), "error reading service account token from default location") {
+	if err := authClient(kubeSourceConfig, testutil.VaultClient); err == nil || !strings.Contains(err.Error(), "error reading service account token from default location") {
 		test.Error("authenticating a vault client with kubernetes did not error in the expected manner")
 		test.Errorf("expected error (contains): error reading service account token from default location, actual: %v", err)
 	}
 
-	if err := authClient(azSourceConfig, util.VaultClient); err == nil || !strings.Contains(err.Error(), "Azure token endpoint") {
+	if err := authClient(azSourceConfig, testutil.VaultClient); err == nil || !strings.Contains(err.Error(), "Azure token endpoint") {
 		test.Error("authenticating a vault client with azure did not error in the expected manner")
 		test.Errorf("expected error (contains): Azure token endpoint, actual: %v", err)
 	}
 
-	approleSourceConfig.VaultRole = util.RoleID
-	approleSourceConfig.SecretID = util.SecretID
-	if err := authClient(approleSourceConfig, util.VaultClient); err != nil {
+	approleSourceConfig.VaultRole = testutil.RoleID
+	approleSourceConfig.SecretID = testutil.SecretID
+	if err := authClient(approleSourceConfig, testutil.VaultClient); err != nil {
 		test.Error("authenticating a vault client with approle config errored")
 		test.Error(err)
 	}
 
 	// reset client auth to prep for next test
-	util.VaultClient.SetToken(util.VaultToken)
+	testutil.VaultClient.SetToken(testutil.VaultToken)
 
 	// retrieve a wrapped secret id for testing approle auth in "pull" mode
-	util.VaultClient.SetWrappingLookupFunc(func(operation, path string) string {
+	testutil.VaultClient.SetWrappingLookupFunc(func(operation, path string) string {
 		if path == "auth/approle/role/myAppRole/secret-id" {
 			return "60s"
 		}
 		return ""
 	})
-	wrappedSecretID, err := util.VaultClient.Logical().Write("auth/approle/role/myAppRole/secret-id", nil)
+	wrappedSecretID, err := testutil.VaultClient.Logical().Write("auth/approle/role/myAppRole/secret-id", nil)
 	// reset the wrapping lookup func immediately so it does not affect subsequent requests
-	util.VaultClient.SetWrappingLookupFunc(nil)
+	testutil.VaultClient.SetWrappingLookupFunc(nil)
 	if err != nil {
 		test.Error("failed to retrieve wrapped secret ID for approle pull auth")
 		test.Error(err)
@@ -111,53 +111,53 @@ func TestAuthClient(test *testing.T) {
 	approleSourceConfig.WrapToken = wrappedSecretID.WrapInfo.Token
 
 	// first test error for mutual exclusivity
-	if err := authClient(approleSourceConfig, util.VaultClient); err == nil || err.Error() != "approle credentials ambiguous" {
+	if err := authClient(approleSourceConfig, testutil.VaultClient); err == nil || err.Error() != "approle credentials ambiguous" {
 		test.Errorf("expected error: approle credentials ambiguous, actual: %s", err)
 	}
 
 	// then remove secret id for pull testing
 	approleSourceConfig.SecretID = ""
-	if err := authClient(approleSourceConfig, util.VaultClient); err != nil {
+	if err := authClient(approleSourceConfig, testutil.VaultClient); err != nil {
 		test.Error("authenticating a vault client with approle pull (wrapping token) config errored")
 		test.Error(err)
 	}
 
 	// this needs to be last to ensure the client is authenticated with a root token for all other tests
-	if err := authClient(basicSourceConfig, util.VaultClient); err != nil {
+	if err := authClient(basicSourceConfig, testutil.VaultClient); err != nil {
 		test.Error("authenticating a vault client with a basic token config errored")
 		test.Error(err)
 	}
 
 	// test errors
 	invalidAuth := concourse.Source{AuthEngine: "does not exist"}
-	if err := authClient(invalidAuth, util.VaultClient); err == nil || err.Error() != "invalid authengine enum" {
+	if err := authClient(invalidAuth, testutil.VaultClient); err == nil || err.Error() != "invalid authengine enum" {
 		test.Errorf("expected error: invalid authengine enum, actual: %s", err)
 	}
 
 	invalidToken := concourse.Source{AuthEngine: enum.VaultToken, Token: "foobarbaz123!"}
-	if err := authClient(invalidToken, util.VaultClient); err == nil || err.Error() != "invalid vault token" {
+	if err := authClient(invalidToken, testutil.VaultClient); err == nil || err.Error() != "invalid vault token" {
 		test.Errorf("expected error: invalid vault token, actual: %s", err)
 	}
 
 	kubeSourceConfig.VaultRole = ""
-	if err := authClient(kubeSourceConfig, util.VaultClient); err == nil || err.Error() != "no kubernetes vault role specified" {
+	if err := authClient(kubeSourceConfig, testutil.VaultClient); err == nil || err.Error() != "no kubernetes vault role specified" {
 		test.Errorf("expected error: no kubernetes vault role specified, actual: %s", err)
 	}
 
 	azSourceConfig.VaultRole = ""
-	if err := authClient(azSourceConfig, util.VaultClient); err == nil || err.Error() != "no azure vault role specified" {
+	if err := authClient(azSourceConfig, testutil.VaultClient); err == nil || err.Error() != "no azure vault role specified" {
 		test.Errorf("expected error: no azure vault role specified, actual: %s", err)
 	}
 
 	// neither secret id nor wrap token
-	approleSourceConfig.VaultRole = util.RoleID
+	approleSourceConfig.VaultRole = testutil.RoleID
 	approleSourceConfig.WrapToken = ""
-	if err := authClient(approleSourceConfig, util.VaultClient); err == nil || err.Error() != "approle credentials absent" {
+	if err := authClient(approleSourceConfig, testutil.VaultClient); err == nil || err.Error() != "approle credentials absent" {
 		test.Errorf("expected error: approle credentials absent, actual: %s", err)
 	}
 
 	approleSourceConfig.VaultRole = ""
-	if err := authClient(approleSourceConfig, util.VaultClient); err == nil || err.Error() != "approle credentials absent" {
+	if err := authClient(approleSourceConfig, testutil.VaultClient); err == nil || err.Error() != "approle credentials absent" {
 		test.Errorf("expected error: approle credentials absent, actual: %s", err)
 	}
 }

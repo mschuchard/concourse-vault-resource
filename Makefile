@@ -23,13 +23,13 @@ bootstrap:
 	@rm -f nohup.out
 	# using cli for this avoids importing the entire vault/command package
 	@nohup vault server -dev -dev-root-token-id="abcdefghijklmnopqrstuvwxyz09" &
-	@go test -count=1 -v -run TestBootstrap ./vault/util
+	@go test -count=1 -v -run TestBootstrap ./testutil
 
 shutdown:
 	@killall vault
 
 unit:
-	@go test -v ./cmd ./concourse ./enum ./vault/...
+	@go test -v ./cmd ./concourse ./enum ./vault
 
 accept:
 	@go test -v ./cmd/check ./cmd/in ./cmd/out

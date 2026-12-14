@@ -4,12 +4,12 @@ import (
 	"testing"
 
 	"github.com/mschuchard/concourse-vault-resource/enum"
-	"github.com/mschuchard/concourse-vault-resource/vault/util"
+	"github.com/mschuchard/concourse-vault-resource/testutil"
 )
 
 // test secret constructor
 func TestNewVaultSecret(test *testing.T) {
-	dbVaultSecret, err := NewVaultSecret("database", "", util.KVPath)
+	dbVaultSecret, err := NewVaultSecret("database", "", testutil.KVPath)
 	if err != nil {
 		test.Error("db secret failed to construct")
 		test.Error(err)
@@ -17,7 +17,7 @@ func TestNewVaultSecret(test *testing.T) {
 	expectedVaultSecret := vaultSecret{
 		engine:  enum.Database,
 		mount:   "database",
-		path:    util.KVPath,
+		path:    testutil.KVPath,
 		dynamic: true,
 	}
 
@@ -27,7 +27,7 @@ func TestNewVaultSecret(test *testing.T) {
 		test.Errorf("actual values: %v", *dbVaultSecret)
 	}
 
-	awsVaultSecret, err := NewVaultSecret("aws", "gcp", util.KVPath)
+	awsVaultSecret, err := NewVaultSecret("aws", "gcp", testutil.KVPath)
 	if err != nil {
 		test.Error("aws secret failed to construct")
 		test.Error(err)
@@ -35,7 +35,7 @@ func TestNewVaultSecret(test *testing.T) {
 	expectedVaultSecret = vaultSecret{
 		engine:  enum.AWS,
 		mount:   "gcp",
-		path:    util.KVPath,
+		path:    testutil.KVPath,
 		dynamic: true,
 	}
 
@@ -59,18 +59,18 @@ func TestNewVaultSecret(test *testing.T) {
 // test secret renew
 func TestRenew(test *testing.T) {
 	staticSecret := vaultSecret{dynamic: false}
-	if _, err := staticSecret.Renew(util.VaultClient, ""); err == nil || err.Error() != "non-renewable secret" {
+	if _, err := staticSecret.Renew(testutil.VaultClient, ""); err == nil || err.Error() != "non-renewable secret" {
 		test.Error("renew did not return expected error for non-dynamic secret")
 		test.Errorf("expected: non-renewable secret, actual: %s", err)
 	}
 
 	dynamicSecret := vaultSecret{dynamic: true, mount: "mount", path: "path"}
-	if _, err := dynamicSecret.Renew(util.VaultClient, ""); err == nil || err.Error() != "empty lease id" {
+	if _, err := dynamicSecret.Renew(testutil.VaultClient, ""); err == nil || err.Error() != "empty lease id" {
 		test.Error("renew did not return expected error for failed secret renewal")
 		test.Errorf("expected: empty lease id, actual: %s", err)
 	}
 
-	if _, err := dynamicSecret.Renew(util.VaultClient, "suffix"); err == nil || err.Error() != "failed to renew secret lease" {
+	if _, err := dynamicSecret.Renew(testutil.VaultClient, "suffix"); err == nil || err.Error() != "failed to renew secret lease" {
 		test.Error("renew did not return expected error for failed secret renewal")
 		test.Errorf("expected: failed to renew secret lease, actual: %s", err)
 	}

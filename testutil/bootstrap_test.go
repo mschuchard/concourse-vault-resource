@@ -1,4 +1,4 @@
-package util
+package testutil
 
 import (
 	"context"
@@ -19,7 +19,7 @@ func TestBootstrap(test *testing.T) {
 	if err := VaultClient.Sys().EnableAuthWithOptions("approle", &vault.EnableAuthOptions{Type: "approle"}); err != nil {
 		test.Fatalf("failed to enable approle auth: %s", err)
 	}
-	if _, err := VaultClient.Logical().Write("auth/approle/role/"+AppRole, map[string]any{
+	if _, err := VaultClient.Logical().Write("auth/approle/role/"+appRole, map[string]any{
 		"token_policies": "default",
 		"token_ttl":      "1h",
 		"token_max_ttl":  "4h",

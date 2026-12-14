@@ -19,7 +19,7 @@ jobs:
         name: bootstrap vault server
         command: make bootstrap
     - run:
-        name: check test
+        name: accept test (inspect manually)
         command: make accept || true
     - run:
         name: unit test
