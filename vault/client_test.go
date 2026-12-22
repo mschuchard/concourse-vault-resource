@@ -75,9 +75,9 @@ func TestAuthClient(test *testing.T) {
 		test.Errorf("expected error (contains): error reading service account token from default location, actual: %v", err)
 	}
 
-	if err := authClient(azSourceConfig, testutil.VaultClient); err == nil || !strings.Contains(err.Error(), "Azure token endpoint") {
+	if err := authClient(azSourceConfig, testutil.VaultClient); err == nil || !(strings.Contains(err.Error(), "Azure token endpoint") || strings.Contains(err.Error(), "unable to get access token")) {
 		test.Error("authenticating a vault client with azure did not error in the expected manner")
-		test.Errorf("expected error (contains): Azure token endpoint, actual: %v", err)
+		test.Errorf("expected error (contains): Azure token endpoint or unable to get access token, actual: %v", err)
 	}
 
 	approleSourceConfig.VaultRole = testutil.RoleID

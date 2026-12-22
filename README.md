@@ -40,7 +40,10 @@ secret:
   mount: <secret mount path>
   path: <secret path>
   # this is ignored for non-dynamic secrets
-  lease_id: <dynamic secret lease id>
+  lease_id: <dynamic secret lease id> # only the final segment of the full lease id
+  ip: <remote host ip> # ssh only (required)
+  username: <remote host username> # ssh only (optional)
+  kubernetes_namespace: <namespace> # kubernetes only (required)
 ```
 
 ### `version`: designates the specific version of a secret
@@ -90,6 +93,9 @@ Example output for a KV2 secret with Concourse input version `1` and retrieved V
   - <path/to/secret>
   - <path/to/other_secret>
   engine: <secret engine> # supported values: database, aws, azure, consul, kubernetes, nomad, rabbitmq, ssh, terraform, kv1, kv2
+  ip: <remote host ip> # ssh only (required)
+  username: <remote host username> # ssh only (optional)
+  kubernetes_namespace: <namespace> # kubernetes only (required)
 ```
 
 **usage**
@@ -202,7 +208,7 @@ resources:
     secret:
       engine: database
       path: readonly
-      lease_id: '27e1b9a1-27b8-83d9-9fe0-d99d786bdc83'
+      lease_id: 'AbCdEfGhIjKlMnOpQrStUvWx'
 
 jobs:
 - name: do something

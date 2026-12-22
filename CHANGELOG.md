@@ -1,4 +1,8 @@
 ### 1.4.3 (Next)
+- Fix lease id validation.
+- Fix `check` step failure for KV1 secrets.
+- Fix SSH and Kubernetes credential generation
+- Add `ip`, `username`, and `kubernetes_namespace` parameters.
 - Validate AppRole push and pull not simultaneously specified.
 - Calculate expiration time for dynamic secrets with UTC instead of system time.
 - Log error when Concourse output file path for secrets JSON is unspecified.

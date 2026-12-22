@@ -45,7 +45,7 @@ func main() {
 	}
 
 	// initialize vault secret from concourse source params and invoke constructor
-	secret, err := vault.NewVaultSecret(enum.SecretEngine(secretSource.Engine), secretSource.Mount, secretSource.Path)
+	secret, err := vault.NewVaultSecret(enum.SecretEngine(secretSource.Engine), secretSource.Mount, secretSource.Path, secretSource.CredentialParams)
 	if err != nil {
 		log.Print("failed to construct secret from Concourse source parameters")
 		log.Fatal(err)

@@ -22,7 +22,10 @@ const (
 	noAuthEngineJSON         = `{"source":{}}`
 	nilSecretSourceJSON      = `{"source":{"auth_engine":"token"}}`
 	kv1WithVersionJSON       = `{"source":{"auth_engine":"token","secret":{"engine":"kv1","mount":"kv","path":"foo/bar"}},"version":{"version":"1"}}`
-	validLeaseIdJSON         = `{"source":{"auth_engine":"token","secret":{"engine":"kv2","mount":"secret","path":"foo/bar","lease_id":"12345678-1234-1234-1234-123456789abc"}}}`
+	validLeaseIdJSON         = `{"source":{"auth_engine":"token","secret":{"engine":"kv2","mount":"secret","path":"foo/bar","lease_id":"AbCdEfGhIjKlMnOpQrStUvWx"}}}`
+	kv1DummyVersionJSON      = `{"source":{"auth_engine":"token","secret":{"engine":"kv1","mount":"kv","path":"foo/bar"}},"version":{"version":"0"}}`
+	namespaceLeaseIdJSON     = `{"source":{"auth_engine":"token","secret":{"engine":"database","mount":"database","path":"readonly","lease_id":"AbCdEfGhIjKlMnOpQrStUvWx.Ab12C"}}}`
+	credentialParamsJSON     = `{"source":{"auth_engine":"token"},"params":{"ssh":{"engine":"ssh","paths":["role"],"ip":"10.0.0.1","username":"admin"}}}`
 	dualSecretsJSON          = `{"source":{"auth_engine":"token","secret":{"engine":"kv2","mount":"secret","path":"foo/bar"}},"params":{"kv":{"engine":"kv1","paths":["foo/bar"]}}}`
 	noSecretsJSON            = `{"source":{"auth_engine":"token"}}`
 	versionWithParamsJSON    = `{"source":{"auth_engine":"token"},"params":{"kv":{"engine":"kv1","paths":["foo/bar"]}},"version":{"version":"1"}}`
@@ -89,6 +92,16 @@ func TestCheckRequest(test *testing.T) {
 		test.Error("check request with a valid lease id should not error")
 		test.Error(err)
 	}
+
+	if _, err := NewCheckRequest(strings.NewReader(namespaceLeaseIdJSON)); err != nil {
+		test.Error("check request with a valid namespaced lease id should not error")
+		test.Error(err)
+	}
+
+	if _, err := NewCheckRequest(strings.NewReader(kv1DummyVersionJSON)); err != nil {
+		test.Error("check request with the kv1 dummy version should not error")
+		test.Error(err)
+	}
 }
 
 // test checkresponse constructor
@@ -152,6 +165,19 @@ func TestNewInRequest(test *testing.T) {
 	if _, err := NewInRequest(strings.NewReader(versionWithParamsJSON)); err != nil {
 		test.Error("in request with version and params both specified should not error")
 		test.Error(err)
+	}
+}
+
+// test credential params decoding
+func TestCredentialParams(test *testing.T) {
+	inRequest, err := NewInRequest(strings.NewReader(credentialParamsJSON))
+	if err != nil {
+		test.Fatal(err)
+	}
+
+	expectedParams := CredentialParams{IP: "10.0.0.1", Username: "admin"}
+	if inRequest.Params["ssh"].CredentialParams != expectedParams {
+		test.Errorf("expected credential params: %v, actual: %v", expectedParams, inRequest.Params["ssh"].CredentialParams)
 	}
 }
 

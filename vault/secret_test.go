@@ -3,13 +3,14 @@ package vault
 import (
 	"testing"
 
+	"github.com/mschuchard/concourse-vault-resource/concourse"
 	"github.com/mschuchard/concourse-vault-resource/enum"
 	"github.com/mschuchard/concourse-vault-resource/testutil"
 )
 
 // test secret constructor
 func TestNewVaultSecret(test *testing.T) {
-	dbVaultSecret, err := NewVaultSecret("database", "", testutil.KVPath)
+	dbVaultSecret, err := NewVaultSecret("database", "", testutil.KVPath, concourse.CredentialParams{})
 	if err != nil {
 		test.Error("db secret failed to construct")
 		test.Error(err)
@@ -27,7 +28,7 @@ func TestNewVaultSecret(test *testing.T) {
 		test.Errorf("actual values: %v", *dbVaultSecret)
 	}
 
-	awsVaultSecret, err := NewVaultSecret("aws", "gcp", testutil.KVPath)
+	awsVaultSecret, err := NewVaultSecret("aws", "gcp", testutil.KVPath, concourse.CredentialParams{})
 	if err != nil {
 		test.Error("aws secret failed to construct")
 		test.Error(err)
@@ -45,12 +46,12 @@ func TestNewVaultSecret(test *testing.T) {
 		test.Errorf("actual values: %v", *awsVaultSecret)
 	}
 
-	if _, err = NewVaultSecret("", "", ""); err == nil || err.Error() != "required param(s) missing" {
+	if _, err = NewVaultSecret("", "", "", concourse.CredentialParams{}); err == nil || err.Error() != "required param(s) missing" {
 		test.Error("constructor did not return expected error for missing parameters")
 		test.Errorf("expected: required param(s) missing, actual: %s", err)
 	}
 
-	if _, err = NewVaultSecret("foo", "bar", "baz"); err == nil || err.Error() != "invalid secretengine enum" {
+	if _, err = NewVaultSecret("foo", "bar", "baz", concourse.CredentialParams{}); err == nil || err.Error() != "invalid secretengine enum" {
 		test.Error("constructor did not return expected error for invalid secrets engine")
 		test.Errorf("expected: invalid secretengine enum, actual: %s", err)
 	}

@@ -34,7 +34,7 @@ func main() {
 		// iterate through secrets and assign each path to each vault secret path, and write each secret value to the path
 		for secretPath, secretValue := range secretParams.Secrets {
 			// initialize vault secret from concourse params
-			secret, nestedErr := vault.NewVaultSecret(enum.SecretEngine(secretParams.Engine), mount, secretPath)
+			secret, nestedErr := vault.NewVaultSecret(enum.SecretEngine(secretParams.Engine), mount, secretPath, concourse.CredentialParams{})
 			// on failure log the issue and then attempt next secret
 			if nestedErr != nil {
 				log.Print("failed to construct secret from Concourse parameters")

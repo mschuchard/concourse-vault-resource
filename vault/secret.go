@@ -6,6 +6,7 @@ import (
 	"time"
 
 	vault "github.com/hashicorp/vault/api"
+	"github.com/mschuchard/concourse-vault-resource/concourse"
 	"github.com/mschuchard/concourse-vault-resource/enum"
 )
 
@@ -15,10 +16,11 @@ type vaultSecret struct {
 	mount   string
 	path    string
 	dynamic bool
+	params  concourse.CredentialParams
 }
 
 // secret constructor
-func NewVaultSecret(engine enum.SecretEngine, mount string, path string) (*vaultSecret, error) {
+func NewVaultSecret(engine enum.SecretEngine, mount string, path string, params concourse.CredentialParams) (*vaultSecret, error) {
 	// validate mandatory fields specified
 	if len(engine) == 0 || len(path) == 0 {
 		log.Print("the secret engine and path parameters are mandatory")
@@ -36,6 +38,7 @@ func NewVaultSecret(engine enum.SecretEngine, mount string, path string) (*vault
 		engine: engine,
 		path:   path,
 		mount:  mount,
+		params: params,
 	}
 
 	// determine if secret is dynamic and default mount point

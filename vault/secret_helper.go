@@ -25,9 +25,26 @@ func (secret *vaultSecret) generateCredentials(client *vault.Client) (map[string
 	var err error
 
 	// generate credentials based on secret engine type
-	if secret.engine == enum.SSH {
-		rawSecret, err = client.SSHWithMountPoint(secret.mount).Credential(secret.path, map[string]any{})
-	} else {
+	switch secret.engine {
+	case enum.SSH:
+		if len(secret.params.IP) == 0 {
+			log.Print("an 'ip' parameter is required for ssh credential generation")
+			return map[string]any{}, Metadata{}, errors.New("empty ssh ip")
+		}
+		data := map[string]any{"ip": secret.params.IP}
+		// otherwise the default user of the vault role is utilized
+		if len(secret.params.Username) > 0 {
+			data["username"] = secret.params.Username
+		}
+		rawSecret, err = client.SSHWithMountPoint(secret.mount).Credential(secret.path, data)
+	case enum.Kubernetes:
+		if len(secret.params.KubernetesNamespace) == 0 {
+			log.Print("a 'kubernetes_namespace' parameter is required for kubernetes credential generation")
+			return map[string]any{}, Metadata{}, errors.New("empty kubernetes namespace")
+		}
+		// this engine only supports write operations for credential generation
+		rawSecret, err = client.Logical().Write(secret.mount+"/creds/"+secret.path, map[string]any{"kubernetes_namespace": secret.params.KubernetesNamespace})
+	default:
 		rawSecret, err = client.Logical().Read(secret.mount + "/creds/" + secret.path)
 	}
 	if err != nil {

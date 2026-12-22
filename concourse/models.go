@@ -38,6 +38,14 @@ type SecretSource struct {
 	Mount   string            `json:"mount"`
 	Path    string            `json:"path"`
 	LeaseId string            `json:"lease_id,omitempty"`
+	CredentialParams
+}
+
+// engine specific inputs for dynamic credential generation
+type CredentialParams struct {
+	IP                  string `json:"ip,omitempty"`                   // ssh only (required)
+	Username            string `json:"username,omitempty"`             // ssh only (optional)
+	KubernetesNamespace string `json:"kubernetes_namespace,omitempty"` // kubernetes only (required)
 }
 
 type Version struct {
@@ -55,6 +63,7 @@ type inRequest struct {
 type secrets struct {
 	Engine enum.SecretEngine `json:"engine"`
 	Paths  []string          `json:"paths"`
+	CredentialParams
 }
 
 type response struct {
@@ -87,7 +96,7 @@ type SecretValues map[string]secretValue // key is secret "<mount>-<path>", and 
 type secretValue map[string]any // key-value pairs would be arbitrary for kv1 and kv2, but are standardized schema for credential generators
 
 // lease id validation regex for below constructor
-var leaseIDRegex = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+var leaseIDRegex = regexp.MustCompile(`^[0-9A-Za-z]{24}(\.[0-9A-Za-z]+)?$`) // 24 base62 characters, and namespace id suffix if in a namespace
 
 // checkRequest constructor with pipeline param as io.Reader but typically os.Stdin *os.File input because concourse
 func NewCheckRequest(pipelineJSON io.Reader) (*checkRequest, error) {
@@ -108,7 +117,7 @@ func NewCheckRequest(pipelineJSON io.Reader) (*checkRequest, error) {
 	if checkRequest.Source.Secret != nil {
 		// validate version not specified for kv1
 		secretSource := checkRequest.Source.Secret
-		if secretSource.Engine == enum.KeyValue1 && checkRequest.Version != nil {
+		if secretSource.Engine == enum.KeyValue1 && checkRequest.Version != nil && checkRequest.Version.Version != "0" { // "0" is the dummy version returned by check
 			log.Print("version cannot be specified in conjunction with a kv version 1 engine secret")
 			return nil, errors.New("secret version specified with kv1")
 		}
