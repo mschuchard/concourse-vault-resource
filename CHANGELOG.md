@@ -1,4 +1,4 @@
-### 1.4.3 (Next)
+### 1.4.3
 - Fix lease id validation.
 - Fix `check` step failure for KV1 secrets.
 - Fix SSH and Kubernetes credential generation
